@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InnerLight – Mental Wellness Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sage: #7a9e8e;
+      --sage-light: #a8c5b8;
+      --sage-dark: #4d7a6a;
+      --cream: #faf7f2;
+      --warm: #f0ebe0;
+      --text: #2c3a35;
+      --text-muted: #7a8a84;
+      --accent: #e07b54;
+      --accent-light: #f5c4b0;
+      --white: #ffffff;
+      --shadow: 0 4px 24px rgba(44, 58, 53, 0.10);
+      --shadow-lg: 0 12px 48px rgba(44, 58, 53, 0.15);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      flex: 1;
+      background: linear-gradient(160deg, var(--sage-dark) 0%, var(--sage) 50%, var(--sage-light) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 56px 52px;
+      position: relative;
+      overflow: hidden;
+      min-height: 100vh;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      width: 420px; height: 420px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      top: -80px; right: -80px;
+    }
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      bottom: 80px; left: -60px;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 14px;
+      position: relative; z-index: 1;
+    }
+    .brand-icon {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .brand-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+    .brand-name span {
+      font-style: italic;
+      opacity: 0.85;
+    }
+
+    .left-hero {
+      position: relative; z-index: 1;
+    }
+    .left-hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 3vw, 3rem);
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+    .left-hero h1 em {
+      font-style: italic;
+      opacity: 0.85;
+    }
+    .left-hero p {
+      color: rgba(255,255,255,0.75);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 340px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative; z-index: 1;
+    }
+    .feature-list li {
+      display: flex; align-items: center; gap: 12px;
+      color: rgba(255,255,255,0.85);
+      font-size: 0.9rem;
+    }
+    .feature-dot {
+      width: 8px; height: 8px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      width: 480px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 56px 52px;
+      overflow-y: auto;
+    }
+
+    .tab-switcher {
+      display: flex;
+      background: var(--warm);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 40px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .form-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.8rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .form-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid #e0ddd8;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--cream);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(122, 158, 142, 0.15);
+      background: var(--white);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--sage-dark);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      margin-top: 8px;
+    }
+    .btn-primary:hover { background: var(--text); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .error-msg {
+      background: #fef2f0;
+      border: 1px solid #f5c4b0;
+      color: #c0502a;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .error-msg.show { display: block; animation: fadeIn 0.2s ease; }
+
+    .divider {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin: 24px 0;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%; width: 40%;
+      height: 1px; background: #e0ddd8;
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    .terms-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+
+    /* Loading spinner inside btn */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; overflow: auto; }
+      .left-panel { min-height: 200px; padding: 32px 28px; }
+      .left-hero h1 { font-size: 1.6rem; }
+      .left-hero p, .feature-list { display: none; }
+      .right-panel { width: 100%; padding: 36px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon">🌿</div>
+      <div class="brand-name">Inner<span>Light</span></div>
+    </div>
+
+    <div class="left-hero">
+      <h1>Your mental wellness<br/><em>journey starts here.</em></h1>
+      <p>A safe, private space for students to track moods, reflect, and find support — every single day.</p>
+    </div>
+
+    <ul class="feature-list">
+      <li><span class="feature-dot"></span> Daily mood & stress check-ins</li>
+      <li><span class="feature-dot"></span> Personal journal entries</li>
+      <li><span class="feature-dot"></span> View your mood history over time</li>
+      <li><span class="feature-dot"></span> Private & secure with Firebase</li>
+    </ul>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="tab-switcher">
+      <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="form-section active" id="login-section">
+      <h2 class="form-title">Welcome back</h2>
+      <p class="form-subtitle">Sign in to continue your wellness journey.</p>
+      <div class="error-msg" id="login-error"></div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="login-email" placeholder="you@university.ac.za"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="login-password" placeholder="••••••••"/>
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="login()">Sign In</button>
+      <p class="terms-text">Your data is private and never shared.</p>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="form-section" id="register-section">
+      <h2 class="form-title">Create account</h2>
+      <p class="form-subtitle">Start tracking your wellness in under a minute.</p>
+      <div class="error-msg" id="register-error"></div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="reg-email" placeholder="you@university.ac.za"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="reg-password" placeholder="Min. 6 characters"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" class="form-input" id="reg-confirm" placeholder="Repeat password"/>
+      </div>
+      <button class="btn-primary" id="reg-btn" onclick="register()">Create Account</button>
+      <p class="terms-text">By registering, you agree to keep your login credentials safe.</p>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaODLmIhr3bPvxJv--EOZYUFFKdPGjmaQ",
+      authDomain: "mentalwellnessapp-953ef.firebaseapp.com",
+      projectId: "mentalwellnessapp-953ef",
+      storageBucket: "mentalwellnessapp-953ef.firebasestorage.app",
+      messagingSenderId: "719408091588",
+      appId: "1:719408091588:web:7717a6c72d04820322d491"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Redirect if already logged in
+    onAuthStateChanged(auth, (user) => {
+      if (user) window.location.href = "student.html";
+    });
+
+    window.login = function() {
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const btn = document.getElementById("login-btn");
+      const err = document.getElementById("login-error");
+      err.classList.remove("show");
+
+      if (!email || !password) {
+        err.textContent = "Please enter your email and password.";
+        err.classList.add("show"); return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Signing in…';
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then(() => { window.location.href = "student.html"; })
+        .catch((e) => {
+          err.textContent = friendlyError(e.code);
+          err.classList.add("show");
+          btn.disabled = false;
+          btn.textContent = "Sign In";
+        });
+    };
+
+    window.register = function() {
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const confirm = document.getElementById("reg-confirm").value;
+      const btn = document.getElementById("reg-btn");
+      const err = document.getElementById("register-error");
+      err.classList.remove("show");
+
+      if (!email || !password) { err.textContent = "Please fill in all fields."; err.classList.add("show"); return; }
+      if (password !== confirm) { err.textContent = "Passwords do not match."; err.classList.add("show"); return; }
+      if (password.length < 6) { err.textContent = "Password must be at least 6 characters."; err.classList.add("show"); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Creating account…';
+
+      createUserWithEmailAndPassword(auth, email, password)
+        .then(() => { window.location.href = "student.html"; })
+        .catch((e) => {
+          err.textContent = friendlyError(e.code);
+          err.classList.add("show");
+          btn.disabled = false;
+          btn.textContent = "Create Account";
+        });
+    };
+
+    function friendlyError(code) {
+      const map = {
+        "auth/user-not-found": "No account found with this email.",
+        "auth/wrong-password": "Incorrect password. Please try again.",
+        "auth/email-already-in-use": "This email is already registered. Try signing in.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/too-many-requests": "Too many attempts. Please wait a moment.",
+        "auth/weak-password": "Password is too weak. Use at least 6 characters.",
+        "auth/network-request-failed": "Network error. Check your connection."
+      };
+      return map[code] || "Something went wrong. Please try again.";
+    }
+  </script>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0) === (tab === 'login')));
+      document.getElementById('login-section').classList.toggle('active', tab === 'login');
+      document.getElementById('register-section').classList.toggle('active', tab === 'register');
+    }
+  </script>
+</body>
+</html>
